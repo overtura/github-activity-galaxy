@@ -284,13 +284,15 @@ input:focus-visible {
   min-width: 0;
   display: grid;
   grid-template-columns: 16px 9px minmax(0, 1fr) auto;
-  gap: 10px;
+  column-gap: 10px;
+  row-gap: 5px;
   align-items: center;
   padding: 8px 4px 8px 12px;
   cursor: pointer;
 }
 
 .bucket-toggle input {
+  grid-row: 1 / 3;
   width: 16px;
   height: 16px;
   margin: 0;
@@ -302,6 +304,7 @@ input:focus-visible {
 }
 
 .bucket-swatch {
+  grid-row: 1 / 3;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -332,6 +335,33 @@ input:focus-visible {
   font-size: 13px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+}
+
+.bucket-share-meter {
+  grid-row: 2;
+  grid-column: 3 / 5;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+.bucket-share-meter span {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: inherit;
+  transition: opacity var(--motion-standard);
+}
+
+.bucket-list li[data-visible='false'] .bucket-swatch,
+.bucket-list li[data-visible='false'] .bucket-share-meter span {
+  opacity: 0.24;
+}
+
+.bucket-list li[data-visible='false'] .bucket-name,
+.bucket-list li[data-visible='false'] .bucket-count {
+  color: var(--color-subtle);
 }
 
 .inspect-button,
