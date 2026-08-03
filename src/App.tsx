@@ -269,14 +269,15 @@ export default function App() {
           </header>
           <div
             className="galaxy-canvas"
-            role="img"
-            aria-label={`${selectedPeriod.metricLabel} GitHub 활동 3D 지도. ${sceneBuckets.length}개 궤도와 ${sceneActivityCount}개 노드 표시 중.`}
+            role="group"
+            aria-label={`${selectedPeriod.metricLabel} GitHub 활동 3D 지도. ${sceneBuckets.length}개 궤도와 ${sceneActivityCount}개 노드 표시 중. 궤도 라벨을 선택하면 해당 활동 상세를 볼 수 있습니다.`}
           >
             <GalaxyScene
               buckets={sceneBuckets}
               selectedKind={selectedKind}
               isRotating={isRotating}
               resetRevision={resetRevision}
+              onSelectKind={setSelectedKind}
             />
           </div>
           <footer className="stage-status" aria-live="polite">

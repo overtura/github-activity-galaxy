@@ -16,6 +16,7 @@ type GalaxyProps = {
   buckets: readonly ActivityBucket[]
   selectedKind: ActivityKind
   isRotating: boolean
+  onSelectKind: (kind: ActivityKind) => void
 }
 
 type GalaxySceneProps = GalaxyProps & {
@@ -33,6 +34,27 @@ const INITIAL_CAMERA = {
 }
 const CANVAS_PIXEL_RATIO: [number, number] = [1, 1.75]
 const CANVAS_BACKGROUND: [string] = ['#f8fbff']
+const ORBIT_LABEL_WIDTH = 72
+const ORBIT_LABEL_HEIGHT = 24
+const ORBIT_LABEL_PADDING = 12
+const orbitLabelPosition = new THREE.Vector3()
+
+const calculateOrbitLabelPosition = (
+  object: THREE.Object3D,
+  camera: THREE.Camera,
+  size: { width: number; height: number },
+) => {
+  object.getWorldPosition(orbitLabelPosition)
+  orbitLabelPosition.project(camera)
+
+  const projectedX = (orbitLabelPosition.x * 0.5 + 0.5) * size.width
+  const projectedY = (-orbitLabelPosition.y * 0.5 + 0.5) * size.height
+
+  return [
+    THREE.MathUtils.clamp(projectedX, ORBIT_LABEL_WIDTH + ORBIT_LABEL_PADDING, size.width - ORBIT_LABEL_PADDING),
+    THREE.MathUtils.clamp(projectedY, ORBIT_LABEL_PADDING, size.height - ORBIT_LABEL_HEIGHT - ORBIT_LABEL_PADDING),
+  ]
+}
 
 const createActivityPointPosition = (
   bucket: ActivityBucket,
@@ -57,7 +79,7 @@ const createActivityOrbits = (buckets: readonly ActivityBucket[]): ActivityOrbit
     ),
   }))
 
-function Galaxy({ buckets, selectedKind, isRotating }: GalaxyProps) {
+function Galaxy({ buckets, selectedKind, isRotating, onSelectKind }: GalaxyProps) {
   const groupRef = useRef<THREE.Group>(null)
   const activityOrbits = useMemo(() => createActivityOrbits(buckets), [buckets])
 
@@ -94,13 +116,22 @@ function Galaxy({ buckets, selectedKind, isRotating }: GalaxyProps) {
         ))
       })}
       {activityOrbits.map(({ bucket }, index) => (
-        <Html key={bucket.kind} position={[bucket.radius + 0.2, 0.48 + index * 0.18, 0]}>
-          <span
+        <Html
+          key={bucket.kind}
+          position={[bucket.radius + 0.2, 0.48 + index * 0.18, 0]}
+          calculatePosition={calculateOrbitLabelPosition}
+          style={{ pointerEvents: 'none' }}
+        >
+          <button
+            type="button"
             className={`orbit-label${bucket.kind === selectedKind ? ' selected' : ''}`}
             style={{ color: bucket.color }}
+            aria-label={`${bucket.label} 궤도 선택, ${bucket.count}개 활동`}
+            aria-pressed={bucket.kind === selectedKind}
+            onClick={() => onSelectKind(bucket.kind)}
           >
             {bucket.shortLabel} {bucket.count}
-          </span>
+          </button>
         </Html>
       ))}
     </group>
@@ -123,7 +154,7 @@ function CameraRig({ controlsRef, resetRevision }: CameraRigProps) {
   return null
 }
 
-export function GalaxyScene({ buckets, selectedKind, isRotating, resetRevision }: GalaxySceneProps) {
+export function GalaxyScene({ buckets, selectedKind, isRotating, resetRevision, onSelectKind }: GalaxySceneProps) {
   const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null)
 
   return (
@@ -132,7 +163,12 @@ export function GalaxyScene({ buckets, selectedKind, isRotating, resetRevision }
       <ambientLight intensity={1.2} />
       <directionalLight position={[0, 4, 4]} intensity={2.2} color="#ffffff" />
       <pointLight position={[0, 4, 2]} intensity={10} color="#7ed8ee" />
-      <Galaxy buckets={buckets} selectedKind={selectedKind} isRotating={isRotating} />
+      <Galaxy
+        buckets={buckets}
+        selectedKind={selectedKind}
+        isRotating={isRotating}
+        onSelectKind={onSelectKind}
+      />
       <OrbitControls ref={controlsRef} enablePan={false} minDistance={4} maxDistance={9} />
       <CameraRig controlsRef={controlsRef} resetRevision={resetRevision} />
       <EffectComposer>
