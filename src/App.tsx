@@ -25,11 +25,19 @@ export default function App() {
   const [isRotating, setIsRotating] = useState(() => !prefersReducedMotion())
   const [resetRevision, setResetRevision] = useState(0)
   const selectedPeriod = getPeriodOption(mode)
+  const comparisonPeriod = getPeriodOption(mode === 'week' ? 'month' : 'week')
   const allActivityCount = sumActivityCount(selectedPeriod.buckets)
+  const comparisonActivityCount = sumActivityCount(comparisonPeriod.buckets)
   const visibleBuckets = selectedPeriod.buckets.filter((bucket) => visibleKinds.has(bucket.kind))
   const visibleActivityCount = sumActivityCount(visibleBuckets)
   const topBucket = getTopBucket(visibleBuckets)
   const selectedBucket = selectedPeriod.buckets.find((bucket) => bucket.kind === selectedKind) ?? topBucket
+  const comparisonBucket =
+    comparisonPeriod.buckets.find((bucket) => bucket.kind === selectedBucket.kind) ?? comparisonPeriod.buckets[0]
+  const selectedShare = getActivityShare(selectedBucket, allActivityCount)
+  const comparisonShare = getActivityShare(comparisonBucket, comparisonActivityCount)
+  const shareDelta = selectedShare - comparisonShare
+  const shareDeltaLabel = shareDelta === 0 ? '변화 없음' : `${shareDelta > 0 ? '+' : ''}${shareDelta}%p`
   const listedBuckets = [...selectedPeriod.buckets].sort((left, right) =>
     listOrder === 'count' ? right.count - left.count : 0,
   )
@@ -205,13 +213,23 @@ export default function App() {
               </button>
             </div>
             <p>{selectedBucket.description}</p>
-            <div className="share-meter" aria-label={`전체 활동의 ${getActivityShare(selectedBucket, allActivityCount)}%`}>
-              <span
-                style={{
-                  width: `${getActivityShare(selectedBucket, allActivityCount)}%`,
-                  backgroundColor: selectedBucket.color,
-                }}
-              />
+            <div
+              className="period-comparison"
+              role="group"
+              aria-label={`${selectedBucket.shortLabel} 활동 비중 비교. ${selectedPeriod.metricLabel} ${selectedShare}%, ${comparisonPeriod.metricLabel} ${comparisonShare}%, ${shareDeltaLabel}.`}
+            >
+              <span>
+                {selectedPeriod.metricLabel} <strong>{selectedShare}%</strong>
+              </span>
+              <span className="comparison-divider" aria-hidden="true">
+                ·
+              </span>
+              <span>
+                {comparisonPeriod.metricLabel} <strong>{comparisonShare}%</strong>
+              </span>
+              <strong className="comparison-delta">
+                {comparisonPeriod.metricLabel} 대비 {shareDeltaLabel}
+              </strong>
             </div>
           </section>
         </aside>
