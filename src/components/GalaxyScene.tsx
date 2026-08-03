@@ -1,4 +1,4 @@
-import { Html, OrbitControls } from '@react-three/drei'
+import { OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { type ComponentRef, type RefObject, useEffect, useMemo, useRef } from 'react'
@@ -91,16 +91,6 @@ function Galaxy({ buckets, selectedKind, isRotating }: GalaxyProps) {
           </mesh>
         )
       })}
-      {buckets.map((bucket, index) => (
-        <Html key={bucket.kind} position={[bucket.radius + 0.2, 0.48 + index * 0.18, 0]}>
-          <span
-            className={`orbit-label${bucket.kind === selectedKind ? ' selected' : ''}`}
-            style={{ color: bucket.color }}
-          >
-            {bucket.shortLabel} {bucket.count}
-          </span>
-        </Html>
-      ))}
     </group>
   )
 }

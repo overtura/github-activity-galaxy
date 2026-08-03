@@ -260,6 +260,29 @@ export default function App() {
               </button>
             </div>
           </header>
+          <ul className="orbit-legend" aria-label="표시 중인 활동 궤도 범례">
+            {sceneBuckets.map((bucket) => {
+              const orbitNumber = selectedPeriod.buckets.findIndex((item) => item.kind === bucket.kind) + 1
+              const isSelected = bucket.kind === selectedKind
+
+              return (
+                <li
+                  key={bucket.kind}
+                  className={isSelected ? 'selected' : ''}
+                  aria-current={isSelected ? 'true' : undefined}
+                  aria-label={`${bucket.label}, ${bucket.count}개, ${orbitNumber}번 궤도${
+                    isSelected ? ', 선택됨' : ''
+                  }`}
+                >
+                  <span className="orbit-legend-mark" style={{ color: bucket.color }} aria-hidden="true" />
+                  <span className="orbit-legend-copy">
+                    <strong>{bucket.shortLabel}</strong>
+                    <small>{bucket.count}개 · {orbitNumber}번</small>
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
           <div
             className="galaxy-canvas"
             role="img"
