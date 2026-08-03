@@ -519,7 +519,8 @@ input:focus-visible {
 
 .orbit-label {
   display: block;
-  min-width: max-content;
+  max-width: min(180px, 32vw);
+  overflow: hidden;
   padding: 3px 7px;
   border: 1px solid var(--color-border);
   border-radius: 5px;
@@ -530,6 +531,7 @@ input:focus-visible {
   line-height: 1.2;
   opacity: 0.68;
   pointer-events: none;
+  text-overflow: ellipsis;
   transform: translateX(-100%);
   white-space: nowrap;
 }
@@ -607,5 +609,11 @@ input:focus-visible {
 
   .view-status {
     margin-left: auto;
+  }
+
+  .orbit-label {
+    max-width: 120px;
+    padding: 2px 5px;
+    font-size: 10px;
   }
 }
