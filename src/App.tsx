@@ -262,35 +262,9 @@ export default function App() {
           </header>
           <div
             className="galaxy-canvas"
-            role="group"
+            role="img"
             aria-label={`${selectedPeriod.metricLabel} GitHub 활동 3D 지도. ${sceneBuckets.length}개 궤도와 ${sceneActivityCount}개 노드 표시 중.`}
           >
-            <div className="orbit-legend">
-              <div className="orbit-legend-axis" aria-hidden="true">
-                <span>안쪽</span>
-                <span className="orbit-legend-axis-line" />
-                <span>바깥쪽</span>
-              </div>
-              <ul aria-label="안쪽부터 바깥쪽 순서의 활동 궤도">
-                {sceneBuckets.map((bucket) => {
-                  const isSelected = bucket.kind === selectedKind
-
-                  return (
-                    <li
-                      key={bucket.kind}
-                      className={isSelected ? 'selected' : ''}
-                      aria-current={isSelected ? 'true' : undefined}
-                      style={{ borderColor: isSelected ? bucket.color : undefined }}
-                    >
-                      <span className="orbit-legend-ring" style={{ color: bucket.color }} aria-hidden="true" />
-                      <span>{bucket.shortLabel}</span>
-                      <strong>{bucket.count}</strong>
-                      {isSelected ? <span className="orbit-legend-selection">선택</span> : null}
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
             <GalaxyScene
               buckets={sceneBuckets}
               selectedKind={selectedKind}
