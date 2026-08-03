@@ -161,7 +161,11 @@ export default function App() {
                 const share = getActivityShare(bucket, allActivityCount)
 
                 return (
-                  <li key={bucket.kind} className={bucket.kind === selectedKind ? 'selected' : ''}>
+                  <li
+                    key={bucket.kind}
+                    className={bucket.kind === selectedKind ? 'selected' : ''}
+                    data-visible={isVisible}
+                  >
                     <label className="bucket-toggle">
                       <input
                         type="checkbox"
@@ -175,6 +179,9 @@ export default function App() {
                         <small>{share}%</small>
                       </span>
                       <span className="bucket-count">{bucket.count}</span>
+                      <span className="bucket-share-meter" aria-hidden="true">
+                        <span style={{ width: `${share}%`, backgroundColor: bucket.color }} />
+                      </span>
                     </label>
                     <button
                       className="inspect-button"
