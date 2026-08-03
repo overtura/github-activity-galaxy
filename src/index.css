@@ -548,6 +548,7 @@ input:focus-visible {
 }
 
 .orbit-label {
+  appearance: none;
   display: block;
   min-width: max-content;
   padding: 3px 7px;
@@ -559,9 +560,23 @@ input:focus-visible {
   font-weight: 800;
   line-height: 1.2;
   opacity: 0.68;
-  pointer-events: none;
+  cursor: pointer;
+  pointer-events: auto;
   transform: translateX(-100%);
+  transition:
+    border-color var(--motion-standard),
+    box-shadow var(--motion-standard),
+    opacity var(--motion-standard),
+    transform var(--motion-standard);
   white-space: nowrap;
+}
+
+.orbit-label:hover,
+.orbit-label:focus-visible {
+  border-color: currentColor;
+  box-shadow: 0 8px 20px rgb(54 82 116 / 16%);
+  opacity: 1;
+  transform: translateX(-100%) translateY(-1px);
 }
 
 .orbit-label.selected {
